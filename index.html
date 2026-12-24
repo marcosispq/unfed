@@ -1,1 +1,165 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>UNFED — The Hype Gap Atlas</title><meta name=description content='Places the algorithm buried. Break the Feed.'><style>body{margin:0;font-family:system-ui,Arial;background:#070707;color:#f5f0e6}header{padding:56px 20px 30px;text-align:center;background:radial-gradient(700px 320px at 50% 0,#5b21b6aa,transparent)}h1{font-size:clamp(56px,14vw,130px);margin:0;line-height:.85}h1 span{color:#c8ff2e}.tag{font-size:clamp(18px,4vw,28px);max-width:760px;margin:18px auto}.sub{opacity:.78;max-width:680px;margin:auto;line-height:1.6}.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:22px}input,select,button{font:inherit;border-radius:999px;padding:13px 18px;border:1px solid #444;background:#151515;color:#fff}button{background:#c8ff2e;color:#000;font-weight:800;cursor:pointer;border:0}button.g{background:#1c1c1c;color:#fff;border:1px solid #444}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;max-width:1150px;margin:auto;padding:10px 18px 40px}.card{background:#141414;border:1px solid #333;border-radius:24px;padding:22px}.hot{border-color:#c8ff2e;box-shadow:0 0 0 2px #c8ff2e66}.score{font-size:54px;font-weight:900;color:#c8ff2e}.verdict{display:inline-block;background:#c8ff2e;color:#000;font-weight:900;padding:5px 10px;border-radius:999px;font-size:12px}.meta{opacity:.78;line-height:1.6}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.row button{padding:9px 13px;font-size:14px}section{max-width:900px;margin:auto;padding:28px 20px;line-height:1.7}.daily{max-width:860px;margin:10px 18px;background:#c8ff2e;color:#000;border-radius:24px;padding:24px}@media(min-width:920px){.daily{margin:10px auto}}footer{text-align:center;opacity:.65;padding:34px}a{color:#c8ff2e}</style></head><body><header><div>BREAK THE FEED</div><h1>UN<span>FED</span></h1><p class=tag>The best places in your city are the ones the algorithm never showed you.</p><p class=sub>UNFED scores the <b>Hype Gap</b>: real-world love (rating) minus feed fame (review volume). High rating + almost nobody talking = a <b>Buried Legend</b>. Famous + merely good = an Algorithm Trap.</p></header><div class=daily id=daily></div><div class=bar><input id=q placeholder='Search a place or area'><select id=sort><option value=gap>Biggest Hype Gap</option><option value=rating>Highest rated</option><option value=famous>Most famous</option><option value=hidden>Most hidden</option></select><button onclick=challenge()>Challenge a friend</button><button class=g onclick=nominate()>Nominate a buried legend</button></div><main class=grid id=grid></main><section><h2>How the Hype Gap works</h2><p><b>Score = quality - fame.</b> Real place data is pulled with the <a href=https://mindcase.co>Mindcase</a> Google Maps Places API. A 4.8-star spot with 187 reviews outranks a 4.8-star spot with 4,727 reviews, because the first is a discovery and the second is just the feed.</p><p><b>The game:</b> visit a Buried Legend before it goes viral, vote Save it or Expose it, then challenge a friend to find a bigger Hype Gap in their city. Every share recruits a new explorer.</p><p>Seed city: <b>Cairo, Egypt</b>, scanned with Mindcase. Want your city next? Nominate it above.</p></section><footer>Built by Romeo (@marcosispq) for Mindcase Break the Feed. Data: Mindcase Google Maps Places API. No ads. No feed. Just legends.</footer><script>const P=[{n:'Sirocco Restaurant',a:'New Administrative Capital, Cairo',r:4.7,v:44},{n:'Valencia Restaurant',a:'El Mokattam, Cairo',r:4.8,v:187},{n:'Clove',a:'Maadi, Cairo',r:4.6,v:206},{n:'UPPER',a:'Cairo',r:4.5,v:215},{n:'Jomaro Restaurant and Cafe',a:'Cairo',r:4.7,v:1431},{n:'IZMIR SARAYI',a:'Cairo',r:4.8,v:2456},{n:'Samra - Fairmont Nile City',a:'Nile City Towers, Cairo',r:4.8,v:4727}];const score=p=>Math.max(1,Math.min(99,Math.round(((p.r-3.4)*42+Math.max(0,34-Math.log10(p.v)*11))*1.25)));const verdict=s=>s>=78?'BURIED LEGEND':s>=62?'HIDDEN GEM':s>=48?'WORTH THE DETOUR':'ALGORITHM-FAMOUS';const votes=JSON.parse(localStorage.unfedVotes||'{}');function card(p){const s=score(p),hot=new URLSearchParams(location.search).get('gem')===p.n;return '<article class="card '+(hot?'hot':'')+'"><span class=verdict>'+verdict(s)+'</span><div class=score>'+s+'</div><div class=meta>HYPE GAP SCORE</div><h3>'+p.n+'</h3><p class=meta>'+p.a+'<br>Rating '+p.r+' / 5 - '+p.v.toLocaleString()+' reviews<br>'+(p.v<300?'Almost nobody is posting this. Yet.':p.v<1500?'Known locally, invisible globally.':'The feed already found this one.')+'</p><div class=row><button onclick="vote(\''+p.n+'\',\'save\')">Save it ('+(votes[p.n+'save']||0)+')</button><button class=g onclick="vote(\''+p.n+'\',\'expose\')">Expose it ('+(votes[p.n+'expose']||0)+')</button><button class=g onclick="share(\''+p.n+'\','+s+')">Share</button><a target=_blank href="https://www.google.com/maps/search/'+encodeURIComponent(p.n+' '+p.a)+'"><button class=g>Directions</button></a></div></article>'}function render(){let q=document.getElementById('q').value.toLowerCase(),m=document.getElementById('sort').value;let list=P.filter(p=>(p.n+' '+p.a).toLowerCase().includes(q));list.sort((a,b)=>m==='rating'?b.r-a.r:m==='famous'?b.v-a.v:m==='hidden'?a.v-b.v:score(b)-score(a));document.getElementById('grid').innerHTML=list.map(card).join('')||'<p>No legends match.</p>'}function vote(n,k){votes[n+k]=(votes[n+k]||0)+1;localStorage.unfedVotes=JSON.stringify(votes);render()}function share(n,s){const u=location.origin+location.pathname+'?gem='+encodeURIComponent(n);const t='I broke the feed: '+n+' scores '+s+'/99 on UNFED Hype Gap - loved in real life, buried by the algorithm. Can your city beat it?';open('https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(u))}function challenge(){const p=[...P].sort((a,b)=>score(b)-score(a))[0];share(p.n,score(p))}function nominate(){open('https://github.com/marcosispq/unfed/issues/new?title='+encodeURIComponent('Buried Legend nomination / scan my city')+'&body='+encodeURIComponent('Place or city:\nWhy it is legendary:\nLink (optional):'))}const day=P[new Date().getDate()%P.length];document.getElementById('daily').innerHTML='<b>Today\'s Buried Legend</b><h2>'+day.n+'</h2>'+day.a+' - Rating '+day.r+' - only '+day.v.toLocaleString()+' reviews - Hype Gap <b>'+score(day)+'/99</b><br><br><button onclick="share(\''+day.n+'\','+score(day)+')">Share today\'s legend</button>';document.getElementById('q').oninput=render;document.getElementById('sort').onchange=render;render();</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNFED — The Hype Gap Atlas</title><meta name="description" content="Places the algorithm buried. Break the Feed.">
+<style>
+:root{--bg:#070707;--card:#141414;--line:#333;--ink:#f5f0e6;--mut:#b9b2a4;--acc:#c8ff2e;--bad:#ff7a59}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}button,input,select{font:inherit;border-radius:999px;padding:11px 16px;border:1px solid #444;background:#151515;color:#fff}
+button{background:var(--acc);color:#000;font-weight:800;cursor:pointer;border:0}button.g{background:#1c1c1c;color:#fff;border:1px solid #444}
+button[aria-pressed="true"]{outline:3px solid var(--acc)}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{padding:48px 20px 24px;text-align:center;background:radial-gradient(700px 320px at 50% 0,#5b21b6aa,transparent)}
+h1{font-size:clamp(52px,14vw,120px);margin:0;line-height:.85}h1 span{color:var(--acc)}
+.tag{font-size:clamp(18px,4vw,27px);max-width:760px;margin:16px auto}.sub{color:var(--mut);max-width:700px;margin:auto;line-height:1.6}
+.topbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;padding:16px;max-width:1150px;margin:auto}
+.bar label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;max-width:1150px;margin:auto;padding:10px 18px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}.hot{border-color:var(--acc);box-shadow:0 0 0 2px #c8ff2e66}
+.score{font-size:52px;font-weight:900;color:var(--acc)}.verdict{display:inline-block;background:var(--acc);color:#000;font-weight:900;padding:5px 10px;border-radius:999px;font-size:12px}
+.meta{color:var(--mut);line-height:1.6}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row button{padding:9px 13px;font-size:14px}
+section{max-width:900px;margin:auto;padding:24px 20px;line-height:1.7}
+.daily{max-width:860px;margin:10px 18px;background:var(--acc);color:#000;border-radius:24px;padding:24px}
+@media(min-width:920px){.daily{margin:10px auto}}
+footer{text-align:center;color:var(--mut);padding:34px;line-height:1.7}
+details{background:#101010;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0}
+.meter{height:10px;background:#2a2a2a;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:12px 20px;border-radius:99px;font-weight:700;display:none;z-index:9}
+.tour{position:fixed;inset:auto 16px 16px 16px;max-width:520px;margin:auto;background:#fff;color:#000;border-radius:20px;padding:20px;z-index:10;display:none}
+[dir="rtl"] .grid,[dir="rtl"] section{text-align:right}
+.skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;background:#fff;color:#000;padding:10px;z-index:20}
+</style></head><body>
+<a class="skip" href="#grid">Skip to places</a>
+<header><div>BREAK THE FEED</div><h1>UN<span>FED</span></h1>
+<p class="tag" data-i="tag">The best places in your city are the ones the algorithm never showed you.</p>
+<p class="sub" data-i="sub">UNFED scores the <b>Hype Gap</b>: real-world love (rating) minus feed fame (review volume). High rating + almost nobody talking = a <b>Buried Legend</b>. Famous + merely good = an Algorithm Trap.</p>
+<div class="topbar" role="group" aria-label="Display options">
+<button class="g" id="langBtn" onclick="toggleLang()">العربية</button>
+<button class="g" id="simpleBtn" aria-pressed="false" onclick="toggleSimple()">Beginner mode</button>
+<button class="g" onclick="startTour()">▶ Take the 30-second tour</button>
+<a href="guide.html"><button class="g">📖 How to use / Guide</button></a>
+</div></header>
+
+<div class="daily" id="daily" aria-live="polite"></div>
+
+<div class="bar" role="search">
+<label><span data-i="search">Search place or area</span><input id="q" type="search" placeholder="e.g. Maadi" aria-label="Search"></label>
+<label><span data-i="area">Area</span><select id="area"><option value="">All areas</option></select></label>
+<label><span data-i="minscore">Min Hype Gap</span><select id="minscore"><option value="0">Any</option><option>50</option><option>62</option><option>78</option></select></label>
+<label><span data-i="maxrev">Max reviews (hidden-ness)</span><select id="maxrev"><option value="999999">Any</option><option>300</option><option>1000</option><option>3000</option></select></label>
+<label><span data-i="sort">Sort by</span><select id="sort"><option value="gap">Biggest Hype Gap</option><option value="rating">Highest rated</option><option value="famous">Most famous</option><option value="hidden">Most hidden</option><option value="name">Name A–Z</option></select></label>
+<button class="g" id="watchOnly" aria-pressed="false" onclick="toggleWatchOnly()">★ Watchlist only</button>
+<button onclick="challenge()">Challenge a friend</button>
+<button class="g" onclick="nominate()">Nominate a buried legend</button>
+</div>
+<div class="bar" aria-label="Export and alerts">
+<button class="g" onclick="exportData('csv')">⬇ Export CSV</button>
+<button class="g" onclick="exportData('json')">⬇ Export JSON</button>
+<button class="g" onclick="copyShare()">🔗 Copy share link (with filters)</button>
+<label><span>Alert me (on this device) if a place scores ≥</span><input id="alertAt" type="number" min="1" max="99" placeholder="78" style="width:90px"></label>
+<button class="g" onclick="setAlert()">Set alert</button>
+<span class="meta" id="fresh"></span>
+</div>
+
+<p class="meta" id="count" style="text-align:center" aria-live="polite"></p>
+<main class="grid" id="grid"></main>
+
+<section id="compareSec" hidden><h2>Compare</h2><div id="compare"></div>
+<button class="g" onclick="clearCompare()">Clear comparison</button></section>
+
+<section><h2 data-i="how">How the Hype Gap works</h2>
+<p><b>Score = quality − fame.</b> Real place data is pulled with the <a href="https://mindcase.co">Mindcase</a> Google Maps Places API. A 4.8-star spot with 187 reviews outranks a 4.8-star spot with 4,727 reviews, because the first is a discovery and the second is just the feed.</p>
+<details><summary><b>Methodology (transparent)</b></summary>
+<p>Score = clamp(1–99, round(((rating − 3.4) × 42 + max(0, 34 − log₁₀(reviews) × 11)) × 1.25)).
+Verdicts: ≥78 Buried Legend · ≥62 Hidden Gem · ≥48 Worth the Detour · below = Algorithm-Famous.
+Ratings/reviews are a snapshot from the scan date shown above; they change over time. Small review counts are noisy — treat the score as a discovery hint, not a guarantee of quality.</p></details>
+<details><summary><b>FAQ</b></summary>
+<p><b>Is this an ad?</b> No. No place paid to appear. <b>Why only Cairo?</b> Seed city; nominate yours. <b>Does voting change the score?</b> No — votes are your personal Save/Expose game, stored only on your device. <b>Is my watchlist private?</b> Yes, it lives in your browser (localStorage), never uploaded.</p></details>
+<p><b>The game:</b> visit a Buried Legend before it goes viral, vote Save it or Expose it, then challenge a friend to find a bigger Hype Gap in their city.</p>
+<p>⚠️ <b>Risk note:</b> UNFED is for discovery and fun. It is not financial, investment, or business advice, and scores do not guarantee a good experience, safety, or value. Always check opening hours, prices, and recent reviews before going.</p>
+</section>
+<footer>Built by Romeo (@marcosispq) for Mindcase Break the Feed. Data: Mindcase Google Maps Places API. No ads. No feed. Just legends.<br>
+<a href="guide.html">Step-by-step guide</a> · Seed scan: Cairo, Egypt</footer>
+<div class="toast" id="toast" role="status"></div>
+<div class="tour" id="tour" role="dialog" aria-label="Tour"></div>
+
+<script>
+const SCAN_DATE="2026-12-23";
+const P=[{n:'Sirocco Restaurant',a:'New Administrative Capital, Cairo',r:4.7,v:44},{n:'Valencia Restaurant',a:'El Mokattam, Cairo',r:4.8,v:187},{n:'Clove',a:'Maadi, Cairo',r:4.6,v:206},{n:'UPPER',a:'Cairo',r:4.5,v:215},{n:'Jomaro Restaurant and Cafe',a:'Cairo',r:4.7,v:1431},{n:'IZMIR SARAYI',a:'Cairo',r:4.8,v:2456},{n:'Samra - Fairmont Nile City',a:'Nile City Towers, Cairo',r:4.8,v:4727}];
+const score=p=>Math.max(1,Math.min(99,Math.round(((p.r-3.4)*42+Math.max(0,34-Math.log10(p.v)*11))*1.25)));
+const verdict=s=>s>=78?'BURIED LEGEND':s>=62?'HIDDEN GEM':s>=48?'WORTH THE DETOUR':'ALGORITHM-FAMOUS';
+const why=p=>{const q=Math.round((p.r-3.4)*42*1.25),f=Math.round(Math.max(0,34-Math.log10(p.v)*11)*1.25);
+ return `Quality part +${q} (rating ${p.r}/5). Hidden-ness part +${f} (only ${p.v.toLocaleString()} reviews). ${p.v<300?'Almost nobody is posting this. Yet.':p.v<1500?'Known locally, invisible globally.':'The feed already found this one.'}`};
+let votes=JSON.parse(localStorage.unfedVotes||'{}'),watch=new Set(JSON.parse(localStorage.unfedWatch||'[]')),
+cmp=new Set(JSON.parse(localStorage.unfedCompare||'[]')),watchOnly=false,simple=localStorage.unfedSimple==='1',lang=localStorage.unfedLang||'en';
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
+function filtered(){const q=$('q').value.toLowerCase(),ar=$('area').value,ms=+$('minscore').value,mr=+$('maxrev').value,m=$('sort').value;
+ let l=P.filter(p=>(p.n+' '+p.a).toLowerCase().includes(q)&&(!ar||p.a.includes(ar))&&score(p)>=ms&&p.v<=mr&&(!watchOnly||watch.has(p.n)));
+ l.sort((a,b)=>m==='rating'?b.r-a.r:m==='famous'?b.v-a.v:m==='hidden'?a.v-b.v:m==='name'?a.n.localeCompare(b.n):score(b)-score(a));return l}
+function card(p){const s=score(p),hot=new URLSearchParams(location.search).get('gem')===p.n;
+ return `<article class="card ${hot?'hot':''}"><span class="verdict" title="Verdict band for score ${s}">${verdict(s)}</span>
+ <div class="score" title="Hype Gap score out of 99">${s}<span style="font-size:18px">/99</span></div>
+ <div class="meter" aria-hidden="true"><i style="width:${s}%"></i></div><div class="meta">HYPE GAP SCORE</div>
+ <h3>${esc(p.n)}</h3><p class="meta">${esc(p.a)}<br>⭐ ${p.r} / 5 · ${p.v.toLocaleString()} reviews<br>
+ ${simple?(s>=78?'💎 Loved, but almost nobody knows it. Go before everyone does!':s>=62?'✨ A quiet gem worth trying.':s>=48?'👍 Good, and not too crowded.':'📣 Famous already — expect crowds.'):esc(why(p))}</p>
+ <details><summary>Why this score?</summary><p class="meta">${esc(why(p))}</p></details>
+ <div class="row">
+ <button onclick="vote('${esc(p.n)}','save')" title="Keep it secret">Save it (${votes[p.n+'save']||0})</button>
+ <button class="g" onclick="vote('${esc(p.n)}','expose')" title="Tell everyone">Expose it (${votes[p.n+'expose']||0})</button>
+ <button class="g" aria-pressed="${watch.has(p.n)}" onclick="toggleWatch('${esc(p.n)}')" title="Save to your watchlist on this device">${watch.has(p.n)?'★ Watching':'☆ Watch'}</button>
+ <button class="g" aria-pressed="${cmp.has(p.n)}" onclick="toggleCmp('${esc(p.n)}')" title="Add to comparison table">⇄ Compare</button>
+ <button class="g" onclick="share('${esc(p.n)}',${s})">Share</button>
+ <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(p.n+' '+p.a)}"><button class="g">Directions</button></a>
+ </div></article>`}
+function render(){const l=filtered();
+ $('grid').innerHTML=l.map(card).join('')||`<div class="card"><h3>No legends match 😶</h3><p class="meta">Try clearing the search, lowering the minimum score, or turning off Watchlist only.</p><button onclick="resetFilters()">Reset all filters</button></div>`;
+ $('count').textContent=`Showing ${l.length} of ${P.length} places · Seed scan ${SCAN_DATE} (ratings/reviews snapshot — may have changed since)`;
+ $('fresh').textContent='Data snapshot: '+SCAN_DATE;renderCompare();checkAlerts()}
+function resetFilters(){$('q').value='';$('area').value='';$('minscore').value='0';$('maxrev').value='999999';watchOnly=false;$('watchOnly').setAttribute('aria-pressed','false');render()}
+function vote(n,k){votes[n+k]=(votes[n+k]||0)+1;localStorage.unfedVotes=JSON.stringify(votes);render();toast(k==='save'?'Saved. Shhh 🤫':'Exposed to the feed 📣')}
+function toggleWatch(n){watch.has(n)?watch.delete(n):watch.add(n);localStorage.unfedWatch=JSON.stringify([...watch]);render()}
+function toggleWatchOnly(){watchOnly=!watchOnly;$('watchOnly').setAttribute('aria-pressed',watchOnly);render()}
+function toggleCmp(n){cmp.has(n)?cmp.delete(n):cmp.size>=4?toast('Compare holds up to 4 places'):cmp.add(n);localStorage.unfedCompare=JSON.stringify([...cmp]);render()}
+function clearCompare(){cmp.clear();localStorage.unfedCompare='[]';render()}
+function renderCompare(){const l=P.filter(p=>cmp.has(p.n));$('compareSec').hidden=l.length<2;if(l.length<2)return;
+ $('compare').innerHTML='<table><tr><th>Place</th><th>Score</th><th>Rating</th><th>Reviews</th><th>Verdict</th></tr>'+
+ l.map(p=>`<tr><td>${esc(p.n)}<br><span class="meta">${esc(p.a)}</span></td><td><b>${score(p)}</b></td><td>${p.r}</td><td>${p.v.toLocaleString()}</td><td>${verdict(score(p))}</td></tr>`).join('')+'</table>'}
+function share(n,s){const u=location.origin+location.pathname+'?gem='+encodeURIComponent(n);
+ const t=`I broke the feed: ${n} scores ${s}/99 on UNFED Hype Gap - loved in real life, buried by the algorithm. Can your city beat it?`;
+ if(navigator.share){navigator.share({title:'UNFED',text:t,url:u}).catch(()=>{})}else open('https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(u))}
+function challenge(){const p=[...P].sort((a,b)=>score(b)-score(a))[0];share(p.n,score(p))}
+function nominate(){open('https://github.com/marcosispq/unfed/issues/new?title='+encodeURIComponent('Buried Legend nomination / scan my city')+'&body='+encodeURIComponent('Place or city:\nWhy it is legendary:\nLink (optional):'))}
+function exportData(kind){const l=filtered().map(p=>({name:p.n,area:p.a,rating:p.r,reviews:p.v,hype_gap:score(p),verdict:verdict(score(p)),scan_date:SCAN_DATE}));
+ const blob=kind==='json'?new Blob([JSON.stringify(l,null,2)],{type:'application/json'})
+  :new Blob(['name,area,rating,reviews,hype_gap,verdict,scan_date\n'+l.map(x=>[x.name,x.area,x.rating,x.reviews,x.hype_gap,x.verdict,x.scan_date].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='unfed-places.'+kind;a.click();toast('Exported '+l.length+' places')}
+function copyShare(){const u=new URL(location.href);u.search='';const q=$('q').value;if(q)u.searchParams.set('q',q);
+ u.searchParams.set('sort',$('sort').value);if($('minscore').value!=='0')u.searchParams.set('min',$('minscore').value);
+ navigator.clipboard.writeText(u.toString()).then(()=>toast('Share link copied 🔗'),()=>toast(u.toString()))}
+function setAlert(){const v=+$('alertAt').value;if(!v)return toast('Enter a score 1–99 first');
+ localStorage.unfedAlert=v;toast('Alert set: places scoring ≥ '+v+' on this device');checkAlerts(true)}
+function checkAlerts(force){const v=+localStorage.unfedAlert;if(!v)return;const hits=P.filter(p=>score(p)>=v);
+ if(hits.length&&(force||!sessionStorage.unfedAlerted)){sessionStorage.unfedAlerted=1;toast('🔔 '+hits.length+' place(s) score ≥ '+v+': '+hits.map(p=>p.n).join(', '))}}
+function toggleSimple(){simple=!simple;localStorage.unfedSimple=simple?'1':'0';$('simpleBtn').setAttribute('aria-pressed',simple);render()}
+const I18N={ar:{tag:'أحسن أماكن في مدينتك هي اللي الخوارزمية عمرها ما ورّتهالك.',sub:'UNFED بيحسب <b>فجوة الشهرة</b>: حب الناس الحقيقي (التقييم) ناقص شهرة السوشيال (عدد الريفيوهات). تقييم عالي + محدش بيتكلم عنه = <b>أسطورة مدفونة</b>.',search:'دور على مكان أو منطقة',area:'المنطقة',minscore:'أقل فجوة شهرة',maxrev:'أقصى عدد ريفيوهات',sort:'رتب حسب',how:'فجوة الشهرة بتشتغل إزاي'}};
+function toggleLang(){lang=lang==='en'?'ar':'en';localStorage.unfedLang=lang;applyLang()}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ $('langBtn').textContent=lang==='ar'?'English':'العربية';
+ document.querySelectorAll('[data-i]').forEach(e=>{if(!e.dataset.en)e.dataset.en=e.innerHTML;e.innerHTML=lang==='ar'?(I18N.ar[e.dataset.i]||e.dataset.en):e.dataset.en})}
+const TOUR=['👋 Welcome to UNFED! Each card is a real place scored by Hype Gap: loved in real life, buried by the algorithm.','🔎 Use search + filters to find quiet, high-rated places near you. Sort by Biggest Hype Gap for the most buried legends.','☆ Watch saves a place on your device. ⇄ Compare lines up to 4 places side by side.','🎮 Vote Save it (keep the secret) or Expose it (tell everyone), then Challenge a friend. Full guide: guide.html'];
+let tourI=0;function startTour(){tourI=0;showTour()}
+function showTour(){const t=$('tour');t.style.display='block';
+ t.innerHTML=`<p>${TOUR[tourI]}</p><div class="row"><button onclick="tourNext()">${tourI<TOUR.length-1?'Next →':'Done ✓'}</button><button class="g" onclick="document.getElementById('tour').style.display='none'">Skip</button></div>`}
+function tourNext(){tourI++;tourI>=TOUR.length?$('tour').style.display='none':showTour()}
+// init
+[...new Set(P.map(p=>p.a.split(',')[0]))].forEach(a=>{const o=document.createElement('option');o.textContent=a;$('area').appendChild(o)});
+const params=new URLSearchParams(location.search);
+if(params.get('q'))$('q').value=params.get('q');if(params.get('sort'))$('sort').value=params.get('sort');if(params.get('min'))$('minscore').value=params.get('min');
+if(localStorage.unfedAlert)$('alertAt').value=localStorage.unfedAlert;
+$('simpleBtn').setAttribute('aria-pressed',simple);
+['q','area','minscore','maxrev','sort'].forEach(id=>$(id).addEventListener('input',render));
+const day=P[new Date().getDate()%P.length];
+$('daily').innerHTML=`<b>Today's Buried Legend</b><h2>${esc(day.n)}</h2>${esc(day.a)} · ⭐ ${day.r} · only ${day.v.toLocaleString()} reviews · Hype Gap <b>${score(day)}/99</b><br><br><button onclick="share('${esc(day.n)}',${score(day)})">Share today's legend</button>`;
+applyLang();render();
+if(!localStorage.unfedToured){localStorage.unfedToured=1;setTimeout(startTour,800)}
+</script></body></html>

@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNFED — How to use (Guide)</title><style>
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#070707;color:#f5f0e6;line-height:1.7}
+main{max-width:820px;margin:auto;padding:32px 20px 60px}a{color:#c8ff2e}h1 span{color:#c8ff2e}
+.card{background:#141414;border:1px solid #333;border-radius:20px;padding:20px;margin:16px 0}
+.mock{background:#0d0d0d;border:1px dashed #c8ff2e;border-radius:14px;padding:14px;font-family:monospace;white-space:pre-wrap}
+button{font:inherit;border-radius:999px;padding:11px 18px;background:#c8ff2e;color:#000;font-weight:800;border:0;cursor:pointer}
+details{background:#101010;border:1px solid #333;border-radius:16px;padding:14px 18px;margin:10px 0}
+</style></head><body><main>
+<p><a href="index.html">← Back to UNFED</a></p>
+<h1>How to use UN<span>FED</span></h1>
+<p>UNFED finds places people love in real life but the algorithm never showed you. No account, no sign-up, nothing to install. Everything below takes under a minute.</p>
+
+<div class="card"><h2>Step 1 — Read a card (10 seconds)</h2>
+<div class="mock">BURIED LEGEND
+85/99  ← Hype Gap score
+Valencia Restaurant
+El Mokattam, Cairo
+⭐ 4.8 / 5 · 187 reviews</div>
+<p><b>Score near 99</b> = high rating, almost nobody talking about it. <b>Low score</b> = famous already. Tap <b>“Why this score?”</b> on any card to see the exact maths for that place. Verdicts: ≥78 Buried Legend · ≥62 Hidden Gem · ≥48 Worth the Detour · below = Algorithm-Famous.</p></div>
+
+<div class="card"><h2>Step 2 — Find your kind of place</h2>
+<p>Use <b>Search</b> (name or area, e.g. “Maadi”), the <b>Area</b> filter, <b>Min Hype Gap</b> (try 62+ for true gems), and <b>Max reviews</b> (300 = still a secret). <b>Sort</b> by Biggest Hype Gap, Highest rated, Most famous, Most hidden, or Name. Example: search “Cairo”, min score 62, max reviews 300 → quiet, loved, undiscovered.</p>
+<p>New here? Turn on <b>Beginner mode</b> for plain-language explanations, or switch to <b>العربية</b> at the top.</p></div>
+
+<div class="card"><h2>Step 3 — Save, compare, get alerted</h2>
+<p><b>☆ Watch</b> saves a place to your watchlist (only on your device — private, no account). <b>★ Watchlist only</b> shows just those. <b>⇄ Compare</b> lines up to 4 places in a table so you can pick tonight's spot. Set an <b>alert threshold</b> (e.g. 78) and UNFED will flag matching places when you open it.</p></div>
+
+<div class="card"><h2>Step 4 — Play the game</h2>
+<p>Visit a Buried Legend before it goes viral. Vote <b>Save it</b> (keep the secret 🤫) or <b>Expose it</b> (tell everyone 📣). Hit <b>Challenge a friend</b> to share the top legend and dare them to beat it in their city. <b>Directions</b> opens the place in Google Maps.</p></div>
+
+<div class="card"><h2>Step 5 — Export &amp; share</h2>
+<p><b>Export CSV/JSON</b> downloads exactly what your filters show — handy for trip planning or spreadsheets. <b>Copy share link</b> copies a link that reopens UNFED with your filters applied, so friends see the same list.</p></div>
+
+<div class="card"><h2>Step 6 — Nominate your city</h2>
+<p>Only Cairo is scanned so far. Tap <b>Nominate a buried legend</b> and tell us the place or city — nominations drive the next scan.</p></div>
+
+<h2>FAQ</h2>
+<details><summary><b>Where does the data come from? How fresh is it?</b></summary><p>Ratings and review counts come from the Mindcase Google Maps Places API, snapshotted on the scan date shown on the main page. Places change — always check current hours, prices, and recent reviews before going.</p></details>
+<details><summary><b>How exactly is the score calculated?</b></summary><p>Score = clamp(1–99, round(((rating − 3.4) × 42 + max(0, 34 − log₁₀(reviews) × 11)) × 1.25)). Quality rewards high ratings; hidden-ness rewards few reviews, with diminishing returns as fame grows.</p></details>
+<details><summary><b>Is my data uploaded anywhere?</b></summary><p>No. Watchlist, votes, alerts, language, and beginner mode live in your browser's localStorage on your device only.</p></details>
+<details><summary><b>Can a place pay to rank higher?</b></summary><p>No. There are no ads and no paid placements; the score is pure maths on public rating/review data.</p></details>
+<details><summary><b>Nothing matches my filters. Help?</b></summary><p>Lower the minimum score, raise max reviews, clear the search, or tap “Reset all filters” in the empty state.</p></details>
+
+<p>⚠️ <b>Disclaimer:</b> UNFED is a discovery game, not financial, investment, or business advice. Scores don't guarantee quality, safety, or value. Verify before you go.</p>
+<p><a href="index.html"><button>Start exploring →</button></a></p>
+</main></body></html>
