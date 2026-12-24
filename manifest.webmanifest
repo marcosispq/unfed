@@ -1,0 +1,18 @@
+{
+ "name": "UNFED — The Hype Gap Atlas",
+ "short_name": "UNFED",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#070812",
+ "theme_color": "#070812",
+ "description": "Places the algorithm buried. © 2026 Romeo Marcos.",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

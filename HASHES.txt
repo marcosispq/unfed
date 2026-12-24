@@ -1,0 +1,14 @@
+UNFED — SHA-256 proof of authorship build
+Owner: Romeo Marcos
+Date: 2026-12-24
+Watermark: UNFED-ROMEO-MARCOS-2026-9f3c7a
+
+4a52bcf4214aa7d5c31a00c7496e5f62533357eade57eaf816dc4ed7a91f379f  index.html
+abeabd46ae38dc9d67c0d9655d39d03fbd2ae6c1351b859eecd576f7f60685f1  guide.html
+0a649f718d9beadc383dae27d109b9127c52dd778d94da39d0789eb6ab2227a1  LICENSE
+99ea59d1de9e11d1902bfa4c67e303de387649014f56a9df6e68a54ae84253b8  manifest.webmanifest
+c6299fd6358d8e6425a75f65b9a2827bae87dc88025d5e96a2fb7aded560b2fd  sw.js
+c1d53711cd11cc76c879f3785439d713c8102579df6aed32577674bf1ed66752  icon.svg
+
+These hashes fingerprint the exact published files as of the date shown.
+Original readable source is retained privately by the owner; git commit history provides the public timestamp.
